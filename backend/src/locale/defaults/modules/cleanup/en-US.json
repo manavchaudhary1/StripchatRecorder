@@ -1,10 +1,11 @@
 {
 	"name": "Final Cleanup",
-	"description": "Deletes data related to the currently processed video: recording data (video file, preview image, and meta record — deleted together as a single unit) and cache files (leftover same-named temp files left by other modules, deleted by default)",
+	"description": "Remove the contact sheet, recording data, or temporary cache files for the current recording",
 	"params": {
 		"delete_recording_data": {
 			"label": "Delete recording data (video file + preview image + meta record)"
 		},
+		"delete_contact_sheet": { "label": "Delete contact sheet" },
 		"delete_tmp_files": {
 			"label": "Delete cache files (leftover temp files from other modules)"
 		},

@@ -710,6 +710,7 @@ Desktop 安装版（NSIS、deb、dmg）的模块安装到每用户数据目录�
 | 参数                    | 类型    | 默认值  | 说明                                                                        |
 | ----------------------- | ------- | ------- | --------------------------------------------------------------------------- |
 | `delete_recording_data` | boolean | `false` | 删除录制数据（视频文件 + 预览图 + meta 记录），三者作为整体同时删除或都不删 |
+| `delete_contact_sheet`   | boolean | `false` | 删除输入媒体包中的 Contact Sheet 预览图，关闭录制数据清理时保留视频和 meta 记录 |
 | `delete_tmp_files`      | boolean | `true`  | 删除其他模块在共享临时目录中产生的同名残留缓存文件                          |
 | `dry_run`               | boolean | `false` | 仅预览，不实际删除                                                          |
 

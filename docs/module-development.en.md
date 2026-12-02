@@ -710,6 +710,7 @@ The project ships the following official modules:
 | Parameter               | Type    | Default | Description                                                                           |
 | ----------------------- | ------- | ------- | ------------------------------------------------------------------------------------- |
 | `delete_recording_data` | boolean | `false` | Delete recording data (video + preview image + meta record) as an atomic unit         |
+| `delete_contact_sheet`   | boolean | `false` | Delete the contact sheet from the input media bundle and keep the video and metadata when recording-data deletion is off |
 | `delete_tmp_files`      | boolean | `true`  | Delete leftover same-named cache files in the shared tmp directory from other modules |
 | `dry_run`               | boolean | `false` | Preview only, no actual deletion                                                      |
 

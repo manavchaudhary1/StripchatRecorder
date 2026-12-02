@@ -1,45 +1,22 @@
 //! 最终清理后处理模块 / Final Cleanup Post-processing Module
 //!
-//! 删除本次处理视频相关联的数据，分两组开关：
+//! 删除本次处理视频相关联的数据：
 //!
-//! 1. **录制数据**（`delete_recording_data`，一个总开关）：视频文件本身、
-//!    Contact Sheet 生成的预览图（及媒体包中携带的图片路径）、同名的 meta 文件——
-//!    这三者是同一次录制的不同侧面，要么都在、要么都不在，不提供三个独立的勾选框
-//!    分别控制。理由：这三者本质上是"同一份录制"的组成部分，若只删视频不删 meta，
-//!    meta 会变成指向不存在文件的孤立记录（虽然 `cleanup_orphaned_meta_files` 最终
-//!    会清理它，但期间前端列表会展示一条无法访问任何文件的"僵尸"记录）；若只删
-//!    meta 不删视频，则丢失了该录制在 UI 上唯一的可发现入口（列表本身就是从 meta
-//!    扫描出来的）；若只删视频/meta 却留着预览图，则会残留孤儿图片文件。分别独立
-//!    勾选没有真正合理的使用场景，因此合并为一个开关，避免用户组合出上述任何一种
-//!    不一致状态。
-//! 2. **缓存文件**（`delete_tmp_files`，独立开关，默认开启）：其他模块在共享临时
-//!    目录中残留的同名中间产物（如压缩后的封面图缓存）。这类文件本质上是可随时
-//!    重新生成的缓存，不是录制数据的一部分，因此保留独立开关，默认开启（删除）。
+//! 1. **录制数据**（`delete_recording_data`）：一起删除视频、预览图和 meta 记录。
+//! 2. **Contact Sheet 预览图**（`delete_contact_sheet`）：仅删除媒体包中的预览图，保留视频和 meta 记录。
+//! 3. **缓存文件**（`delete_tmp_files`）：清理共享临时目录中其他模块产生的同名缓存。
 //!
 //! 通常作为流水线的最后一个节点使用，用于在后处理（上传/通知等）全部完成后按需
 //! 清理本地磁盘空间。
 //!
-//! Deletes data associated with the video being processed, split into two groups:
+//! Deletes files associated with the video being processed:
 //!
-//! 1. **Recording data** (`delete_recording_data`, a single combined toggle): the
-//!    video file itself, the Contact Sheet preview image (including any image path
-//!    carried in a media bundle), and the same-named meta file — these three are
-//!    different facets of the same recording; they should be either all present or
-//!    all gone, not independently toggleable. Rationale: they're fundamentally parts
-//!    of "the same recording" — deleting the video but not meta leaves an orphaned
-//!    meta record pointing at a nonexistent file (eventually cleaned up by
-//!    `cleanup_orphaned_meta_files`, but in the meantime the frontend list shows a
-//!    "zombie" entry with no accessible file); deleting meta but not the video loses
-//!    the only UI discovery path for that recording (the list itself is scanned from
-//!    meta); deleting video/meta but leaving the preview image orphans an image file.
-//!    None of these partial combinations correspond to a real use case, so they're
-//!    merged into one toggle, preventing the user from ever landing in one of these
-//!    inconsistent states.
-//! 2. **Cache files** (`delete_tmp_files`, independent toggle, defaults to on):
-//!    leftover same-named intermediate artifacts other modules left in the shared tmp
-//!    directory (e.g. a resized cover image cache). These are disposable/regeneratable
-//!    caches, not part of the recording data itself, so they keep their own toggle,
-//!    defaulting to on (delete).
+//! 1. **Recording data** (`delete_recording_data`) removes the video, preview images,
+//!    and metadata together so the recordings list stays consistent.
+//! 2. **Contact sheet** (`delete_contact_sheet`) removes the sheet passed in the media
+//!    bundle and preserves the video and metadata when full recording deletion is off.
+//! 3. **Cache files** (`delete_tmp_files`) removes same-named files other modules left
+//!    in the shared temporary directory.
 //!
 //! Typically used as the last pipeline node to reclaim local disk space once all
 //! post-processing (uploads, notifications, etc.) has completed.
@@ -59,7 +36,7 @@ use std::path::{Path, PathBuf};
 const DESCRIBE: &str = r#"{
     "id": "cleanup",
     "name": "最终清理",
-    "description": "删除本次处理视频的相关数据：录制数据（视频文件、预览图、meta 记录，作为一个整体同时清理或都不清理）和缓存文件（其他模块产生的同名临时文件，默认清理）",
+    "description": "清理本次录制的 Contact Sheet 预览图、录制数据或临时缓存",
     "inputTypes": ["any_file"],
     "outputTypes": [],
     "official": true,
@@ -67,6 +44,12 @@ const DESCRIBE: &str = r#"{
         {
             "key": "delete_recording_data",
             "label": "删除录制数据（视频文件 + 预览图 + meta 记录）",
+            "type": "boolean",
+            "default": false
+        },
+        {
+            "key": "delete_contact_sheet",
+            "label": "删除 Contact Sheet 预览图",
             "type": "boolean",
             "default": false
         },
@@ -164,11 +147,8 @@ fn run() -> Result<(), String> {
     }
 
     let dry_run = input.param_bool("dry_run", false);
-    // 录制数据（视频/预览图/meta）作为一个整体，共用同一个开关——见文件头注释
-    // 关于为何不提供三个独立勾选框的说明。
-    // Recording data (video/preview image/meta) shares a single combined toggle —
-    // see the file header comment for why three independent checkboxes aren't offered.
-    let delete_recording_data = input.param_bool("delete_recording_data", true);
+    let delete_recording_data = input.param_bool("delete_recording_data", false);
+    let delete_contact_sheet = input.param_bool("delete_contact_sheet", false);
     let delete_tmp_files = input.param_bool("delete_tmp_files", true);
 
     let stem = video_path
@@ -209,8 +189,9 @@ fn run() -> Result<(), String> {
     // Step 2 (part of the recording-data toggle): delete Contact Sheet and other
     // sidecar images (same dir, same stem, webp/jpg/jpeg/png), plus any extra paths
     // carried in the media_bundle
+    let image_extensions = ["webp", "jpg", "jpeg", "png"];
     if delete_recording_data {
-        for ext in &["webp", "jpg", "jpeg", "png"] {
+        for ext in image_extensions {
             let sidecar = video_dir.join(format!("{}.{}", stem, ext));
             if sidecar.exists() {
                 try_remove(&sidecar, dry_run, &mut removed);
@@ -221,6 +202,15 @@ fn run() -> Result<(), String> {
                 try_remove(p, dry_run, &mut removed);
             }
         }
+    } else if delete_contact_sheet
+        && let Some(sheet_path) = extra_paths.first()
+        && sheet_path != &video_path
+        && image_extensions
+            .iter()
+            .any(|ext| video_path.with_extension(ext) == *sheet_path)
+        && sheet_path.is_file()
+    {
+        try_remove(sheet_path, dry_run, &mut removed);
     }
     emit_progress_step(2, TOTAL_STEPS);
 
@@ -231,8 +221,7 @@ fn run() -> Result<(), String> {
     // (path derived from the exe_dir field, matching the backend's per-streamer
     // meta_dir()/{username}/{stem}.json convention; username is video_dir's directory
     // name, same rule as the backend's username_from_path)
-    if delete_recording_data 
-        && let Some(exe_dir) = input.exe_dir.as_deref() {
+    if delete_recording_data && let Some(exe_dir) = input.exe_dir.as_deref() {
             let username = video_dir
                 .file_name()
                 .and_then(|n| n.to_str())
