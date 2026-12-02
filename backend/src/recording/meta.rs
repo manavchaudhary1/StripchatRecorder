@@ -15,7 +15,7 @@
 //!
 //! ## Status 状态流转 / Status lifecycle
 //!
-//! ```
+//! ```text
 //! recording → pp_waiting → pp_running → finish
 //!                                     ↘ pp_error
 //! ```

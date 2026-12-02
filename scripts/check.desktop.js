@@ -9,7 +9,7 @@
  * 5. 所有模块 cargo check
  * 6. 所有模块 cargo clippy
  *
- * Usage: npm run check:desktop
+ * Usage: pnpm run check:desktop
  */
 
 "use strict";
@@ -43,7 +43,7 @@ installDesktop();
 
 // ── Step 2: 前端类型检查 / Frontend type check ───────────────────────────────
 step(2, TOTAL, "Checking desktop frontend (vue-tsc --noEmit)");
-run("npx vue-tsc --noEmit", { cwd: DESKTOP });
+run("pnpm exec vue-tsc --noEmit", { cwd: DESKTOP });
 
 // ── Step 3: Tauri 后端编译检查 / Tauri backend compile check ─────────────────
 step(3, TOTAL, "Checking desktop backend (cargo check)");

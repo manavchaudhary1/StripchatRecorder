@@ -16,7 +16,7 @@
  *
  * 用法 / Usage:
  *   node scripts/bump-version.js <new-version>
- *   npm run bump-version -- <new-version>
+ *   pnpm run bump-version <new-version>
  *
  * 示例 / Example:
  *   node scripts/bump-version.js 0.4.0
@@ -146,7 +146,7 @@ const newVersion = process.argv[2];
 if (!newVersion || newVersion === "--help" || newVersion === "-h") {
 	console.log(`\n${C.bold}用法 / Usage:${C.reset}`);
 	console.log("  node scripts/bump-version.js <new-version>");
-	console.log("  npm run bump-version -- <new-version>\n");
+	console.log("  pnpm run bump-version <new-version>\n");
 	console.log(`${C.bold}示例 / Examples:${C.reset}`);
 	console.log("  node scripts/bump-version.js 0.4.0");
 	console.log("  node scripts/bump-version.js 0.4.0-beta\n");

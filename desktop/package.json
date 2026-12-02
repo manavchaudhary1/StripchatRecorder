@@ -1,7 +1,8 @@
 {
 	"name": "stripchat-recorder-desktop",
 	"private": true,
-	"version": "0.5.2-beta",
+	"version": "0.5.3",
+	"packageManager": "pnpm@12.23.0",
 	"type": "module",
 	"scripts": {
 		"dev": "vite",

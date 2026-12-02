@@ -414,21 +414,31 @@ function copyDir(src, dst, logBase) {
 // ── 前端依赖安装 / Frontend dependency install ──────────────────────────────
 
 /**
- * 安装前端 npm 依赖（每次执行脚本前调用）。
- * Install frontend npm dependencies (called before each script runs).
+ * pnpm 安装命令。`confirmModulesPurge=false`：已有 npm 布局的
+ * node_modules 时直接重建，不在无 TTY 环境（CI/Docker/脚本管道）里等待
+ * 交互确认而中止。
+ * The pnpm install command. `confirmModulesPurge=false` rebuilds an existing
+ * npm-layout node_modules directly instead of aborting while waiting for an
+ * interactive confirmation in TTY-less environments (CI/Docker/piped scripts).
+ */
+const PNPM_INSTALL = "pnpm install --config.confirmModulesPurge=false";
+
+/**
+ * 安装前端 pnpm 依赖（每次执行脚本前调用）。
+ * Install frontend pnpm dependencies (called before each script runs).
  */
 function installFrontend() {
 	console.log("Installing frontend dependencies...");
-	run("npm install", { cwd: FRONTEND });
+	run(PNPM_INSTALL, { cwd: FRONTEND });
 }
 
 /**
- * 安装 desktop npm 依赖（每次执行 desktop 脚本前调用）。
- * Install desktop npm dependencies (called before each desktop script runs).
+ * 安装 desktop pnpm 依赖（每次执行 desktop 脚本前调用）。
+ * Install desktop pnpm dependencies (called before each desktop script runs).
  */
 function installDesktop() {
 	console.log("Installing desktop dependencies...");
-	run("npm install", { cwd: DESKTOP });
+	run(PNPM_INSTALL, { cwd: DESKTOP });
 }
 
 // ── 导出 / Exports ───────────────────────────────────────────────────────────

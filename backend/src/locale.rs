@@ -5,12 +5,17 @@ pub mod manager;
 /// Look up a backend log translation and interpolate parameters.
 ///
 /// # 用法 / Usage
-/// ```rust
+/// ```rust,no_run
+/// use stripchat_recorder_lib::tl;
+///
+/// let username = "streamer";
+/// let session_dir = std::path::Path::new(".");
+///
 /// // 无参数 / No params
-/// tl!("recorder.stopSignal")
+/// tl!("recorder.stopSignal");
 ///
 /// // 有参数（key = value，value 会被 Display 格式化）/ With params
-/// tl!("recorder.started", username = username, dir = session_dir.display())
+/// tl!("recorder.started", username = username, dir = session_dir.display());
 /// ```
 ///
 /// key 对应 `locale/log/<lang>.json` 中（不含 `log.` 前缀）的路径，

@@ -10,7 +10,7 @@
  * 前端或模块文件变化后重新运行此命令即可。
  * Re-run this command after frontend or module changes.
  *
- * Usage: npm run dev
+ * Usage: pnpm run dev
  */
 
 "use strict";
@@ -56,7 +56,7 @@ run("node scripts/check.js", {
 // ── Step 2: 构建前端 / Build frontend ────────────────────────────────────────
 step(2, TOTAL, "Installing & building frontend");
 installFrontend();
-run("npm run build", { cwd: FRONTEND });
+run("pnpm run build", { cwd: FRONTEND });
 
 // ── Step 3: 构建模块并复制 / Build modules & copy binaries ───────────────────
 step(3, TOTAL, "Building modules (debug) → build_tmp/backend/target/debug/modules/");

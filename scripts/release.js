@@ -16,7 +16,7 @@
  *        └── notify_telegram_*
  * 6. 删除 build_tmp/
  *
- * Usage: npm run build
+ * Usage: pnpm run build
  */
 
 "use strict";
@@ -26,6 +26,7 @@ const fs = require("fs");
 
 const {
 	ROOT,
+	FRONTEND,
 	BUILD_TMP,
 	BUILD_OUT,
 	BACKEND_MANIFEST,
@@ -53,7 +54,7 @@ run("node scripts/check.js", {
 // ── Step 2: 前端 / Frontend ──────────────────────────────────────────────────
 step(2, TOTAL, "Installing & building frontend");
 installFrontend();
-run("npm run build --prefix frontend", { cwd: ROOT });
+run("pnpm run build", { cwd: FRONTEND });
 
 // ── Step 3: 后端 / Backend ───────────────────────────────────────────────────
 step(3, TOTAL, "Building backend (release)");

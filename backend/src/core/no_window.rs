@@ -8,9 +8,11 @@
 //! suppresses it.
 //!
 //! 用法 / Usage:
-//! ```rust
-//! use crate::core::no_window::NoWindowExt;
-//! Command::new("ffmpeg").no_window().spawn()?;
+//! ```rust,no_run
+//! use std::process::Command;
+//! use stripchat_recorder_lib::core::no_window::NoWindowExt;
+//!
+//! Command::new("ffmpeg").no_window().spawn().unwrap();
 //! ```
 
 /// 抑制 Windows 控制台黑窗的 CREATE_NO_WINDOW 标志值。

@@ -32,7 +32,7 @@ desktop/
 ## 开发环境准备
 
 - Rust + Cargo
-- Node.js + npm
+- Node.js + [pnpm](https://pnpm.io/installation)（版本见 `package.json` 的 `packageManager`）
 - [Tauri 系统依赖](https://tauri.app/start/prerequisites/)（Windows 需要 WebView2，通常已预装）
 - ffmpeg（可选：PATH 与数据目录 `tools/` 都缺失时应用启动后自动下载，构建轨与形态可在向导中选择）
 
@@ -40,15 +40,15 @@ desktop/
 
 ```bash
 cd desktop
-npm install
-npm run tauri dev
+pnpm install
+pnpm tauri dev
 ```
 
 ## 构建发布
 
 ```bash
 cd desktop
-npm run tauri build
+pnpm tauri build
 ```
 
 构建产物在 `src-tauri/target/release/bundle/` 下，包括：
@@ -88,5 +88,5 @@ Desktop 没有独立的转发流管理页，但内置了按需转发监听：首
 
 ```bash
 # 使用 tauri CLI 从单张 1024x1024 PNG 自动生成所有尺寸的图标
-npm run tauri icon path/to/your-icon.png
+pnpm tauri icon path/to/your-icon.png
 ```

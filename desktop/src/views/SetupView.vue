@@ -601,13 +601,14 @@ async function finish() {
 </script>
 
 <template>
-	<!-- 页面锁定视口高：步骤区内部滚动，错误提示与导航按钮常驻底部，
-		超长步骤不再把按钮顶出视口 / Page locked to the viewport: the step
-		area scrolls internally while the error line and nav buttons stay
-		pinned at the bottom — tall steps can no longer push them off-screen -->
-	<div class="flex h-dvh justify-center overflow-hidden bg-background p-6">
+	<!-- 页面锁定视口高并铺满窗口：步骤区内部滚动，错误提示与导航按钮常驻底部，
+		超长步骤不再把按钮顶出视口 / Page locked to the viewport and filling the
+		window: the step area scrolls internally while the error line and nav
+		buttons stay pinned at the bottom — tall steps can no longer push them
+		off-screen -->
+	<div data-setup-shell class="flex h-dvh overflow-hidden bg-background p-6">
 		<div
-			class="m-auto flex h-[min(780px,100%)] w-full max-w-4xl flex-col gap-10 lg:flex-row lg:gap-14"
+			class="flex h-full min-h-0 w-full min-w-0 flex-col gap-10 lg:flex-row lg:gap-14"
 		>
 			<!-- 左栏：品牌、标题与纵向步骤指示 / Left column: brand, title and vertical step indicator -->
 			<div class="flex shrink-0 flex-col gap-8 lg:w-60">

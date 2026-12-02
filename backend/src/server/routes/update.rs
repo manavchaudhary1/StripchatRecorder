@@ -22,12 +22,10 @@ pub async fn get_update_info(
 	// 拉取失败如实报错：吞掉错误会让前端把「检查失败」误报成「已是最新」
 	// Propagate fetch errors: swallowing them would make the frontend
 	// report "already up to date" for what was actually a failed check.
-	let (release, asset_names) = crate::update::fetch_latest_release_with_assets(
-		proxy_url.as_deref(),
-		check_prerelease,
-	)
-	.await
-	.map_err(|e| ApiError(format!("获取最新 Release 信息失败: {}", e)))?;
+	let (release, asset_names) =
+		crate::update::fetch_latest_release_with_assets(proxy_url.as_deref(), check_prerelease)
+			.await
+			.map_err(|e| ApiError(format!("获取最新 Release 信息失败: {}", e)))?;
 
 	Ok(Json(crate::update::UpdateInfo {
 		current_version: crate::update::APP_VERSION.to_string(),

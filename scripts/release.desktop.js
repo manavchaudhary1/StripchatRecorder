@@ -12,7 +12,7 @@
  * 6. 收集模块二进制 → build/desktop/modules/
  * 7. 清理 build_tmp/desktop/
  *
- * Usage: npm run build:desktop
+ * Usage: pnpm run build:desktop
  */
 
 "use strict";
@@ -91,14 +91,14 @@ buildModules("release", DESKTOP_MODULES_OUT, null, platform);
 
 // ── Step 4: Tauri 构建 / Tauri build ─────────────────────────────────────────
 // TAURI_BUILD_VARIANTS：分号分隔的多组 tauri build 参数，每组触发一次
-// `npx tauri build <args>`；字面量 "default" 表示无参默认构建。缺省只构建一次
+// `pnpm exec tauri build <args>`；字面量 "default" 表示无参默认构建。缺省只构建一次
 // （原行为）。用于同平台产出不同变体，例如 Windows 安装包 + 便携版：
 //   "--bundles nsis;--no-bundle -- --features portable"
 // Linux 则借它让 AppImage 单独走 portable feature（deb 保持安装版）：
 //   "--bundles deb;--bundles appimage -- --features portable"
 //
 // TAURI_BUILD_VARIANTS: semicolon-separated sets of `tauri build` args, each
-// triggering one `npx tauri build <args>`; the literal "default" means a plain
+// triggering one `pnpm exec tauri build <args>`; the literal "default" means a plain
 // no-arg build. Defaults to a single build (the old behavior). Lets one
 // platform emit multiple variants, e.g. Windows installer + portable:
 //   "--bundles nsis;--no-bundle -- --features portable"
@@ -112,8 +112,8 @@ const variants = (process.env.TAURI_BUILD_VARIANTS || "default")
 step(4, TOTAL, `Building desktop (tauri build ×${variants.length}) → build_tmp/desktop/target/`);
 for (const variant of variants) {
 	const args = variant === "default" ? "" : ` ${variant}`;
-	console.log(`  → npx tauri build${args || " (default)"}`);
-	run(`npx tauri build${args}`, {
+	console.log(`  → pnpm exec tauri build${args || " (default)"}`);
+	run(`pnpm exec tauri build${args}`, {
 		cwd: DESKTOP,
 		env: { ...process.env, CARGO_TARGET_DIR: DESKTOP_TARGET },
 	});

@@ -9,7 +9,7 @@
  * 5. 所有模块 cargo check
  * 6. 所有模块 cargo clippy
  *
- * Usage: npm run check
+ * Usage: pnpm run check
  */
 
 "use strict";
@@ -37,7 +37,7 @@ installFrontend();
 
 // ── Step 2: 前端 / Frontend ──────────────────────────────────────────────────
 step(2, TOTAL, "Checking frontend (vue-tsc)");
-run("npx vue-tsc --noEmit", { cwd: FRONTEND });
+run("pnpm exec vue-tsc --noEmit", { cwd: FRONTEND });
 
 // ── Step 3: 后端编译检查 / Backend compile check ─────────────────────────────
 step(3, TOTAL, "Checking backend (cargo check)");

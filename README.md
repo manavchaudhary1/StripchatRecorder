@@ -42,6 +42,7 @@
 - **应用内通知面板**：主播改名与失效提醒、FFmpeg 安装/更新里程碑、版本更新提醒等事件入库展示
 - 录制文件页磁盘空间监控，剩余空间不足 5 GB 时高亮提示
 - 双运行模式：可作为 Tauri 桌面应用或无头服务器通过浏览器访问
+- **桌面端 HiDPI**：遵循系统 Per-Monitor V2 缩放，高倍率显示器上按真实 DPI 锐利渲染，跨屏拖动时逐屏重缩放；启动窗口超出工作区时自动收缩
 - 基于 SSE 的实时 UI 更新，支持多客户端同步
 - 跟随系统主题的深色/浅色模式
 - 支持自定义界面语言，详见[自定义语言文档](docs/custom-locale.md)
@@ -235,7 +236,7 @@ FFmpeg-Builds-Full 分**平台轨**（linux 提供默认轨与 `-legacy` 兼容�
 
 ## 从源码构建
 
-**前置依赖：** Rust、Node.js (LTS)、ffmpeg（可选：缺失时程序启动后会自动下载到程序目录的 `tools` 文件夹）
+**前置依赖：** Rust、Node.js (LTS)、[pnpm](https://pnpm.io/installation)（版本见根 `package.json` 的 `packageManager`，可用 `npm install -g pnpm@12.23.0` 安装）、ffmpeg（可选：缺失时程序启动后会自动下载到程序目录的 `tools` 文件夹）
 
 ### 首次启动配置
 
@@ -250,14 +251,14 @@ FFmpeg-Builds-Full 分**平台轨**（linux 提供默认轨与 `-legacy` 兼容�
 配置完成后写入 `config/settings.json`，下次启动直接读取，不再弹出配置向导。
 
 ```bash
-# 安装前端依赖
-npm install
+# 安装依赖
+pnpm install
 
 # 构建 Server 前端 + 后端
-npm run build
+pnpm run build
 
 # 构建 Desktop 版本
-npm run build:desktop
+pnpm run build:desktop
 
 # 构建后处理模块
 for dir in modules/*/; do

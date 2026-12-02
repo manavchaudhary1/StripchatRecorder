@@ -9,7 +9,7 @@
  *    - 前端 Vite 开发服务器由 Tauri 的 beforeDevCommand 自动启动
  *    - Rust 编译产物重定向到 build_tmp/desktop/target/
  *
- * Usage: npm run dev:desktop
+ * Usage: pnpm run dev:desktop
  */
 
 "use strict";
@@ -75,7 +75,7 @@ buildModules("debug", MODULES_OUT, null, platform);
 
 // ── Step 3: 启动 Tauri 开发服务器 / Start Tauri dev ──────────────────────────
 step(3, TOTAL, "Starting Tauri dev (build_tmp/desktop/target/)");
-run("npx tauri dev", {
+run("pnpm exec tauri dev", {
 	cwd: DESKTOP,
 	env: { ...process.env, CARGO_TARGET_DIR: DESKTOP_TARGET },
 });

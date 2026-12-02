@@ -30,6 +30,7 @@ const {
 	isLoadingPreview,
 	previewTitle,
 	previewScale,
+	previewZoomPercent,
 	previewTranslate,
 	previewViewportRef,
 	previewImageRef,
@@ -153,7 +154,7 @@ defineExpose({ openPreview });
 						class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs px-3 py-1.5 backdrop-blur-sm"
 						@click="resetPreviewTransform"
 					>
-						{{ t("recordings.resetZoom", { pct: Math.round(previewScale * 100) }) }}
+						{{ t("recordings.resetZoom", { pct: previewZoomPercent }) }}
 					</Button>
 				</Transition>
 			</div>
@@ -214,7 +215,7 @@ defineExpose({ openPreview });
 					>
 						{{
 							t("recordings.resetZoom", {
-								pct: Math.round(previewScale * 100),
+								pct: previewZoomPercent,
 							})
 						}}
 					</Button>

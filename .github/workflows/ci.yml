@@ -29,19 +29,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # pnpm 版本取自根 package.json 的 packageManager / pnpm version comes from the root package.json packageManager
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
 
       - name: Install dependencies
-        run: npm i
+        run: pnpm install --frozen-lockfile
         working-directory: frontend
 
       - name: Type-check
-        run: npx vue-tsc --noEmit
+        run: pnpm exec vue-tsc --noEmit
         working-directory: frontend
 
   # ── 桌面端前端类型检查 / Desktop frontend type-check ────────────────────────
@@ -55,19 +59,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      # pnpm 版本取自根 package.json 的 packageManager / pnpm version comes from the root package.json packageManager
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
 
       - name: Install desktop dependencies
-        run: npm i
+        run: pnpm install --frozen-lockfile
         working-directory: desktop
 
       - name: Type-check
-        run: npx vue-tsc --noEmit
+        run: pnpm exec vue-tsc --noEmit
         working-directory: desktop
 
   # ── 桌面端后端检查 / Desktop backend check ──────────────────────────────────

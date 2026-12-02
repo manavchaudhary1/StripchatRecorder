@@ -42,6 +42,7 @@ A self-hosted Stripchat live stream recorder with a web-based management UI. Sup
 - **In-app notification panel**: persisted events such as streamer renames and dead-streamer alerts, FFmpeg install/update milestones, and new-version notices
 - Disk space monitoring on the recordings page, with a warning highlight when less than 5 GB remains
 - Dual runtime: Tauri desktop app or headless server accessible via browser
+- **Desktop HiDPI**: follows the system's Per-Monitor V2 scaling — crisp rendering at the real DPI on high-scale monitors and per-monitor rescaling when dragged across screens; the startup window shrinks automatically when it would overflow the work area
 - Real-time UI updates via Server-Sent Events with multi-client sync
 - Dark/light mode following system theme
 - Custom UI language support, see [Custom Locale Guide](docs/custom-locale.en.md)
@@ -235,7 +236,7 @@ FFmpeg-Builds-Full publishes **platform tracks** (linux ships a default track an
 
 ## Building from Source
 
-**Prerequisites:** Rust, Node.js (LTS), ffmpeg (optional: if missing, the program automatically downloads it into the `tools` folder next to the program on startup)
+**Prerequisites:** Rust, Node.js (LTS), [pnpm](https://pnpm.io/installation) (version pinned by `packageManager` in the root `package.json`; install with `npm install -g pnpm@12.23.0`), ffmpeg (optional: if missing, the program automatically downloads it into the `tools` folder next to the program on startup)
 
 ### First-launch Setup
 
@@ -250,14 +251,14 @@ When running the binary directly, if the setup wizard has not been completed in 
 The choices are saved to `config/settings.json` and the wizard will not appear again on subsequent launches.
 
 ```bash
-# Install frontend dependencies
-npm install
+# Install dependencies
+pnpm install
 
 # Build Server frontend + backend
-npm run build
+pnpm run build
 
 # Build Desktop version
-npm run build:desktop
+pnpm run build:desktop
 
 # Build post-processing modules
 for dir in modules/*/; do

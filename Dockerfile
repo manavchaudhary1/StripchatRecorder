@@ -1,7 +1,7 @@
 FROM debian:latest AS builder
 
 LABEL maintainer="chantrail@chantrail.com" \
-      version="0.5.2-beta" \
+      version="0.5.3" \
       description="Stripchat Recorder Docker builder"
 
 RUN apt-get update && apt-get install -y \
@@ -26,19 +26,25 @@ RUN curl -fsSL https://deb.nodesource.com/setup_lts.x | bash - && \
     apt-get install -y nodejs && \
     rm -rf /var/lib/apt/lists/*
 
+# pnpm 版本与根 package.json 的 packageManager 保持一致；借 Node 自带的 npm
+# 引导安装（Node 25+ 不再内置 corepack）/ pnpm pinned to the root
+# package.json packageManager; bootstrapped via Node's bundled npm (Node 25+
+# no longer ships corepack)
+RUN npm install -g pnpm@12.23.0
+
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y && \
     . /root/.cargo/env
 
 WORKDIR /app
 COPY . /app
 
-RUN . /root/.cargo/env && npm run build
+RUN . /root/.cargo/env && pnpm run build
 
 # ── Runtime image ──────────────────────────────────────────────────────────────
 FROM debian:latest
 
 LABEL maintainer="chantrail@chantrail.com" \
-      version="0.5.2-beta" \
+      version="0.5.3" \
       description="Stripchat Recorder"
 
 RUN apt-get update && apt-get install -y \
