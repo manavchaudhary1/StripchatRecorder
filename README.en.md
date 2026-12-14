@@ -21,13 +21,13 @@ A self-hosted Stripchat live stream recorder with a web-based management UI. Sup
     - Cross-forwarding between modes: launch a face search on any streamer from name results, or switch to a name search from face results
     - One-click add to recording list directly from result cards
 - **Rename tracking**: at add time, fetches and persists the Stripchat internal user ID via the user-ID API; all subsequent status polls query by ID directly, enabling automatic rename detection and record updates without manual re-adding
-- **StripChat browse page**: browse live streams by official Stripchat categories (Girls/Couples/Men/Trans) with trait & language tag filters, sorting, and infinite scroll — add a streamer to the tracked list with one click on the card; card badges flag features like interactive toys (TOY); card status silently refreshes on the poll interval; on the desktop app, clicking a card opens the built-in relay stream in a local player (a custom player or auto-detected mpv/VLC/PotPlayer/IINA etc.); list and snapshot requests use their own dedicated proxy and mirror settings
+- **StripChat browse page**: browse live streams by official Stripchat categories (Girls/Couples/Men/Trans) with trait & language tag filters, an interactive-toy-only filter, sorting, and infinite scroll — add a streamer to the tracked list with one click on the card; card badges flag features like interactive toys (TOY); card status silently refreshes on the poll interval; on the desktop app, clicking a card opens the built-in relay stream in a local player (a custom player or auto-detected mpv/VLC/PotPlayer/IINA etc.); list and snapshot requests use their own dedicated proxy and mirror settings
 - **Privacy mode**: blur thumbnails with three levels (Off / Live only / All images); toggled independently on the streamer list page and the StripChat browse page, and any single image can be unblurred individually
 - **HLS Relay**: proxy a streamer's live stream to any player without recording — open `/stream/{modelname}` to start automatically; supports multiple simultaneous clients; `?resolution=&codec=&preference=` query params temporarily override the stream selection
 - Supports split network proxies: configure the Stripchat API proxy, CDN chunk proxy, browse-page proxy, and camgirlfinder proxy separately
 - Supports configurable Stripchat mirror site (replaces `stripchat.com` in requests with your mirror domain, http/https scheme selectable); the browse page has its own independent mirror setting
 - **ECH (Encrypted Client Hello)**: optional — encrypts the TLS ClientHello of StripChat API requests with a borrowed ECH config to hide the real SNI, which may mitigate HTTP 403 responses; automatically falls back to a plain connection when the host is unroutable or key resolution fails; CDN segment traffic only rides ECH legs in the fallback race after every direct attempt has failed
-- **Mouflon HLS decryption**: manage `pkey → pdkey` key pairs and `pkey → keystream` key streams for decrypting Stripchat's encrypted HLS segment filenames; supports automatic key sync from a configured URL
+- **Mouflon HLS decryption**: manage `pkey → pdkey` key pairs and `pkey → keystream` key streams for decrypting Stripchat's encrypted HLS segment filenames; supports automatic key sync from a configured URL; when at least one usable local pdkey exists, recording/relay can also recover and persist missing keystreams from the pkeys advertised by `_auto.m3u8`
 - **Visual post-processing pipeline**: DAG node editor with fork and merge support; built-in modules:
     - **segment_merge** — merge recorded segment directories (fMP4 .m4s) into a single video file (first node of an official pipeline)
     - **contact_sheet** — generate a tiled preview image with timestamps
@@ -116,14 +116,14 @@ The following options are available in the Web UI under Settings:
 | Segment output directory       | Path where recorded segment streams (fMP4 .m4s) are stored                                                                                                                                                                                                                      |
 | Max concurrent post-processing | Number of simultaneous post-processing tasks; `0` = auto (= logical CPU count); manual values are capped at the same logical CPU count — useful for deliberately lowering the ceiling. Actual concurrency is scaled down automatically under system load                        |
 | Poll interval (seconds)        | Base interval for checking whether a streamer is live; range 10–300. For streamers with historical online-schedule data, the interval stretches adaptively during low-activity periods (up to 200 s) to save bandwidth                                                          |
-| Preferred recording resolution | Target recording quality (0 = original/highest); configures fallback direction when unavailable                                                                                                                                                                                 |
+| Preferred recording resolution | Target recording quality (`0` = original/highest, preferring the `NAME="source"` stream; non-zero targets prefer exact or fallback matches on numeric quality values in variant `NAME` attributes); configures fallback direction when unavailable                              |
 | Preferred video codec          | Sent as the `preferredVideoCodec` parameter when fetching playlists (H.264 / H.265 / AV1, unset = server decides); falls back downward AV1→H.265→H.264 when the chosen codec is unavailable; H.265 / AV1 produces smaller files but requires player and post-processing support |
 | Recording file duration (s)    | Max duration per segment file; `0` = unlimited; useful for splitting long broadcasts                                                                                                                                                                                            |
 | Max post-process tmp dir (GB)  | Size limit for temporary files created by post-processing modules; oldest files are deleted when exceeded; `0` = unlimited, default 50 GB                                                                                                                                       |
 | FFmpeg preference              | Choose between the FFmpeg on the system PATH and the one in the program's `tools` folder; when unset, a selection wizard pops up after launch                                                                                                                                   |
 | Auto-update FFmpeg when idle   | Periodically checks and auto-updates the program-downloaded FFmpeg in `tools` while no recording or post-processing task is running; on by default                                                                                                                              |
 | Check for beta updates         | Whether to also check pre-release (beta) builds; forced on for beta builds                                                                                                                                                                                                      |
-| Custom player (Desktop)        | Player program launched for relay streams, recording files, and media files; empty = auto-detect (relay streams probe mpv/VLC/PotPlayer etc., recordings use the system association)                                                                                              |
+| Custom player (Desktop)        | Player program launched for relay streams, recording files, and media files; empty = auto-detect (relay streams probe mpv/VLC/PotPlayer etc., recordings use the system association)                                                                                            |
 
 ### Network Proxies and Mirror
 
@@ -151,6 +151,8 @@ You can change the password in Settings under the "Security" section.
 
 Stripchat encrypts HLS segment filenames (the Mouflon system). If recordings fail to download segments, add the corresponding `pkey → pdkey` key pairs in Settings under "Mouflon Decryption Keys"; when there is no pdkey you can fill in a `keystream` instead (hex, at least 16 bytes), and when a `pkey` has both, the pdkey is used. Keys can be obtained from community channels.
 
+When recording or relaying reads `_auto.m3u8`, the program compares every advertised `pkey` with the local keys. As long as at least one non-empty local `pdkey` can supply known plaintext, any `pkey` missing usable key material is automatically recovered through known-plaintext analysis on the same quality variant; verified `keystream` prefixes are added to the key set available to the current parsing round and persisted locally. Blank `pdkey` placeholders do not block recovery, and recovery failures never interrupt normal recording or relaying.
+
 You can also configure a "Sync URL" and optional "Sync Token" to automatically pull the latest keys from a specified URL.
 
 ### HLS Relay
@@ -163,7 +165,7 @@ http://localhost:3030/stream/{modelname}?resolution=720&codec=h264&preference=hi
 
 Query params temporarily override the stream selection (missing fields fall back to settings; a request with different params restarts the session so the new params apply):
 
-- `resolution`: target resolution height in px (`0` = source quality)
+- `resolution`: target resolution height in px (`0` = source/highest quality; non-zero targets prefer matches on numeric quality values in variant `NAME` attributes)
 - `codec`: preferred video codec (`h264` / `h265` / `av1`, case-insensitive)
 - `preference`: fallback direction when the target resolution is unavailable (`higher` = prefer upward)
 
@@ -237,6 +239,8 @@ FFmpeg-Builds-Full publishes **platform tracks** (linux ships a default track an
 ## Building from Source
 
 **Prerequisites:** Rust, Node.js (LTS), [pnpm](https://pnpm.io/installation) (version pinned by `packageManager` in the root `package.json`; install with `npm install -g pnpm@12.23.0`), ffmpeg (optional: if missing, the program automatically downloads it into the `tools` folder next to the program on startup)
+
+**Windows note:** A working CMake installation and C++ build environment are required (typically the C++ workload in Visual Studio Build Tools). If NASM is not available on `PATH`, the build scripts automatically download a pinned-version, hash-verified portable copy into `build_tmp/build-tools/`; no manual installation or system `PATH` change is needed. This mechanism covers the repository scripts and CI; when invoking `cargo` directly and bypassing the scripts, you still need to provide NASM yourself.
 
 ### First-launch Setup
 
